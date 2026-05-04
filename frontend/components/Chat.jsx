@@ -52,6 +52,7 @@ const Chat = () => {
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
       let assistantMessage = ''
+      let buffer = ''
 
       // Add placeholder message for streaming
       setMessages(prev => [...prev, { role: 'assistant', content: '', isStreaming: true }])
@@ -60,8 +61,9 @@ const Chat = () => {
         const { done, value } = await reader.read()
         if (done) break
 
-        const chunk = decoder.decode(value)
-        const lines = chunk.split('\n')
+        buffer += decoder.decode(value, { stream: true })
+        const lines = buffer.split('\n')
+        buffer = lines.pop() // Keep the last incomplete line in the buffer
 
         for (const line of lines) {
           if (line.startsWith('data: ')) {
@@ -82,6 +84,17 @@ const Chat = () => {
                 })
               } else if (data.type === 'tool_call') {
                 console.log('Tool called:', data.tool, data.args)
+              } else if (data.type === 'clear') {
+                assistantMessage = ''
+                setMessages(prev => {
+                  const newMessages = [...prev]
+                  newMessages[newMessages.length - 1] = {
+                    role: 'assistant',
+                    content: '',
+                    isStreaming: true
+                  }
+                  return newMessages
+                })
               } else if (data.type === 'done') {
                 setMessages(prev => {
                   const newMessages = [...prev]
@@ -108,6 +121,16 @@ const Chat = () => {
       }])
     } finally {
       setLoading(false)
+      setMessages(prev => {
+        const newMessages = [...prev]
+        if (newMessages.length > 0 && newMessages[newMessages.length - 1].isStreaming) {
+          newMessages[newMessages.length - 1] = {
+            ...newMessages[newMessages.length - 1],
+            isStreaming: false
+          }
+        }
+        return newMessages
+      })
       inputRef.current?.focus()
     }
   }
@@ -138,9 +161,9 @@ const Chat = () => {
                     blockquote: ({node, ...props}) => <blockquote className="markdown-blockquote" {...props} />,
                     strong: ({node, ...props}) => <strong {...props} />,
                     em: ({node, ...props}) => <em {...props} />,
-                    h1: ({node, ...props}) => <h3 className="markdown-heading" {...props} />,
-                    h2: ({node, ...props}) => <h4 className="markdown-heading" {...props} />,
-                    h3: ({node, ...props}) => <h5 className="markdown-heading" {...props} />,
+                    h1: ({node, ...props}) => <h1 className="markdown-heading" {...props} />,
+                    h2: ({node, ...props}) => <h2 className="markdown-heading" {...props} />,
+                    h3: ({node, ...props}) => <h3 className="markdown-heading" {...props} />,
                     table: ({node, ...props}) => <table className="markdown-table" {...props} />,
                     thead: ({node, ...props}) => <thead {...props} />,
                     tbody: ({node, ...props}) => <tbody {...props} />,

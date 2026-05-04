@@ -4,6 +4,15 @@ import Chat from './components/Chat'
 
 function App() {
   const [connected, setConnected] = useState(false)
+  const [theme, setTheme] = useState('dark')
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark')
+  }
 
   useEffect(() => {
     // Check if backend is available
@@ -17,9 +26,29 @@ function App() {
       <header className="app-header">
         <div className="header-content">
           <h1>🏭 Supply Chain Chatbot</h1>
-          <div className={`status ${connected ? 'connected' : 'disconnected'}`}>
-            <span className="status-indicator"></span>
-            {connected ? 'Connected' : 'Disconnected'}
+          <div style={{display: 'flex', gap: '16px', alignItems: 'center'}}>
+            <div className={`status ${connected ? 'connected' : 'disconnected'}`}>
+              <span className="status-indicator"></span>
+              {connected ? 'Connected' : 'Disconnected'}
+            </div>
+            <button 
+              onClick={toggleTheme}
+              style={{
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid var(--border-glass)',
+                color: 'var(--text-main)',
+                cursor: 'pointer',
+                padding: '8px 12px',
+                borderRadius: '20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.3s ease'
+              }}
+              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            >
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
           </div>
         </div>
       </header>

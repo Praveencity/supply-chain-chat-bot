@@ -1,3 +1,44 @@
+:root {
+  /* Premium Dark Mode Color Palette (Default) */
+  --bg-main: #0B0F19;
+  --bg-panel: #111827;
+  --bg-glass: rgba(17, 24, 39, 0.7);
+  --border-glass: rgba(255, 255, 255, 0.08);
+  --text-main: #F3F4F6;
+  --text-muted: #9CA3AF;
+  
+  /* Gradients */
+  --accent-gradient: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+  --accent-glow: 0 0 20px rgba(139, 92, 246, 0.3);
+  
+  /* Typography */
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-display: 'Outfit', system-ui, sans-serif;
+  
+  --markdown-bg: rgba(0, 0, 0, 0.3);
+  --pre-bg: #000000;
+  --message-bg: rgba(255, 255, 255, 0.03);
+  --input-bg: rgba(17, 24, 39, 0.8);
+}
+
+[data-theme="light"] {
+  --bg-main: #F8FAFC;
+  --bg-panel: #FFFFFF;
+  --bg-glass: rgba(255, 255, 255, 0.7);
+  --border-glass: rgba(0, 0, 0, 0.08);
+  --text-main: #111827;
+  --text-muted: #6B7280;
+  
+  --accent-gradient: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
+  --accent-glow: 0 0 20px rgba(124, 58, 237, 0.2);
+  
+  --markdown-bg: rgba(0, 0, 0, 0.05);
+  --pre-bg: #F1F5F9;
+  --message-bg: #FFFFFF;
+  --input-bg: rgba(255, 255, 255, 0.8);
+  --error-text: #DC2626;
+}
+
 * {
   margin: 0;
   padding: 0;
@@ -5,13 +46,14 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family: var(--font-sans);
+  background-color: var(--bg-main);
+  background-image: radial-gradient(circle at top right, rgba(59, 130, 246, 0.15), transparent 40%),
+                    radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.15), transparent 40%);
+  color: var(--text-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #f5f5f5;
-  color: #333;
+  min-height: 100vh;
 }
 
 html, body, #root {
@@ -23,18 +65,21 @@ html, body, #root {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: #f5f5f5;
+  background: transparent;
 }
 
 .app-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-glass);
+  padding: 16px 24px;
+  position: relative;
+  z-index: 10;
 }
 
 .header-content {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -42,49 +87,66 @@ html, body, #root {
 }
 
 .header-content h1 {
-  font-size: 28px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .status {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 8px 16px;
-  background-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-glass);
   border-radius: 20px;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
 }
 
 .status-indicator {
   width: 8px;
   height: 8px;
   border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
 }
 
 .status.connected .status-indicator {
-  background-color: #4ade80;
-  animation: pulse 2s infinite;
+  background-color: #10B981;
+  color: #10B981;
+  animation: pulse-glow 2s infinite;
 }
 
 .status.disconnected .status-indicator {
-  background-color: #ef4444;
+  background-color: #EF4444;
+  color: #EF4444;
 }
 
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
+@keyframes pulse-glow {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+  70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
 }
 
 .app-main {
   flex: 1;
   overflow: hidden;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 24px;
 }
 
+/* Error Container Sleek Style */
 .error-container {
   display: flex;
   flex-direction: column;
@@ -92,51 +154,37 @@ html, body, #root {
   justify-content: center;
   height: 100%;
   text-align: center;
+  background: var(--bg-panel);
+  border-radius: 24px;
+  border: 1px solid var(--border-glass);
   padding: 40px;
+  margin: 24px;
 }
 
 .error-container h2 {
-  color: #ef4444;
+  color: var(--error-text, #FCA5A5);
+  font-family: var(--font-display);
   margin-bottom: 16px;
 }
 
-.error-container p {
-  color: #666;
-  margin-bottom: 16px;
-  font-size: 16px;
-}
-
-.error-container ul {
-  list-style: none;
-  margin-bottom: 24px;
-  text-align: left;
-  display: inline-block;
-}
-
-.error-container li {
-  color: #666;
-  margin-bottom: 8px;
-  padding-left: 24px;
-  position: relative;
-}
-
-.error-container li:before {
-  content: "→";
-  position: absolute;
-  left: 0;
+.error-container p, .error-container li {
+  color: var(--text-muted);
 }
 
 .error-container button {
-  padding: 10px 24px;
-  background-color: #667eea;
+  margin-top: 24px;
+  padding: 12px 28px;
+  background: var(--accent-gradient);
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 12px;
+  font-family: var(--font-sans);
+  font-weight: 600;
   cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.3s;
+  transition: all 0.3s ease;
 }
 
 .error-container button:hover {
-  background-color: #764ba2;
+  transform: translateY(-2px);
+  box-shadow: var(--accent-glow);
 }
